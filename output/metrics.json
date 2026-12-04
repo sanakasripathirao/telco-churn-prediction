@@ -1,0 +1,57 @@
+{
+  "dataset": "IBM Telco Customer Churn",
+  "cleaning": {
+    "raw_rows": 7043,
+    "blank_totalcharges_filled_with_zero": 11,
+    "duplicate_rows": 22,
+    "churn_rate_pct": 26.45,
+    "clean_rows": 7021,
+    "features": 19
+  },
+  "cv_roc_auc": {
+    "LogisticRegression": 0.846,
+    "RandomForest": 0.8466
+  },
+  "selected_model": "RandomForest",
+  "decision_threshold": 0.59,
+  "holdout": {
+    "roc_auc": 0.8393,
+    "accuracy": 0.7936,
+    "precision": 0.6015,
+    "recall": 0.6532,
+    "f1": 0.6263,
+    "confusion_matrix": [
+      [
+        872,
+        161
+      ],
+      [
+        129,
+        243
+      ]
+    ]
+  },
+  "churn_by_contract": {
+    "Month-to-month": {
+      "customers": 3853,
+      "churn_rate_pct": 42.6
+    },
+    "One year": {
+      "customers": 1473,
+      "churn_rate_pct": 11.3
+    },
+    "Two year": {
+      "customers": 1695,
+      "churn_rate_pct": 2.8
+    }
+  },
+  "business_impact": {
+    "avg_monthly_charge_churners": 74.6,
+    "assumed_cost_missed_churner": 895.25,
+    "assumed_cost_wasted_offer": 74.6,
+    "caught_churners": 243,
+    "missed_churners": 129,
+    "false_alarms": 161,
+    "est_value_of_catching_them": 205534.87
+  }
+}
