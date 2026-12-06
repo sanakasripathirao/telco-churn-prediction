@@ -3,6 +3,9 @@
 Predicting which customers will churn, and turning that into a retention decision a
 business can act on. Built with scikit-learn on the IBM Telco Customer Churn dataset.
 
+**[Portfolio write-up →](https://sanakasripathirao.github.io/#work)** · the same finding,
+with the business framing and the numbers.
+
 **Result: 0.839 ROC-AUC on held-out data, catching 243 of 372 churners.** The finding that
 matters is not the score — it is that **contract type is a 15x churn lever** (42.6%
 month-to-month vs 2.8% two-year), which turns a model into a targeting decision.
