@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI ChurnGuard — Churn Prediction &amp; Retention Dashboard</title>
+  <meta name="description" content="Full-stack churn scoring: scikit-learn pipeline, FastAPI backend and an interactive retention dashboard.">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/">
+        <span class="mark" aria-hidden="true">CG</span>
+        <span><b>AI ChurnGuard</b><small>churn prediction · retention targeting</small></span>
+      </a>
+      <a class="repo-link" href="https://github.com/sanakasripathirao/telco-churn-prediction" target="_blank" rel="noopener">View source ↗</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Full-stack AI · FastAPI + scikit-learn + JavaScript</p>
+      <h1>Score churn risk.<br><em>Decide who to keep.</em></h1>
+      <p class="lede">Enter a customer profile to get a calibrated churn probability, a risk band and the retention action worth taking — served by a Random Forest pipeline with preprocessing inside the model.</p>
+    </section>
+
+    <section class="metrics" aria-label="Model performance">
+      <div class="metric"><span class="label">Holdout ROC-AUC</span><strong id="m-roc">0.839</strong><small>1,405 unseen customers</small></div>
+      <div class="metric"><span class="label">Churners caught</span><strong id="m-caught">243 / 372</strong><small>at 60.2% precision, threshold 0.59</small></div>
+      <div class="metric"><span class="label">Contract gap</span><strong>15×</strong><small>42.6% month-to-month vs 2.8% two-year</small></div>
+      <div class="metric"><span class="label">Pipeline</span><strong>No leakage</strong><small>encoder fitted on training folds only</small></div>
+    </section>
+
+    <div class="layout">
+      <section class="panel form-panel">
+        <div class="panel-head">
+          <div>
+            <p class="step">01 · Customer profile</p>
+            <h2>Score a customer</h2>
+          </div>
+          <div class="presets" role="group" aria-label="Example profiles">
+            <button type="button" class="preset" id="presetHigh">High-risk example</button>
+            <button type="button" class="preset" id="presetLow">Low-risk example</button>
+          </div>
+        </div>
+
+        <form id="scoreForm" novalidate>
+          <fieldset>
+            <legend>Account &amp; contract</legend>
+            <div class="grid">
+              <label>Contract
+                <select name="Contract" id="Contract">
+                  <option value="Month-to-month">Month-to-month</option>
+                  <option value="One year">One year</option>
+                  <option value="Two year">Two year</option>
+                </select>
+              </label>
+              <label>Tenure (months)
+                <input type="number" name="tenure" id="tenure" min="0" max="120" value="12" required>
+              </label>
+              <label>Monthly charges ($)
+                <input type="number" name="MonthlyCharges" id="MonthlyCharges" min="0" max="1000" step="0.05" value="70" required>
+              </label>
+              <label>Total charges ($)
+                <input type="number" name="TotalCharges" id="TotalCharges" min="0" max="100000" step="0.05" value="840" required>
+              </label>
+              <label>Payment method
+                <select name="PaymentMethod" id="PaymentMethod">
+                  <option value="Electronic check">Electronic check</option>
+                  <option value="Mailed check">Mailed check</option>
+                  <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                  <option value="Credit card (automatic)">Credit card (automatic)</option>
+                </select>
+              </label>
+              <label>Paperless billing
+                <select name="PaperlessBilling" id="PaperlessBilling">
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Demographics</legend>
+            <div class="grid">
+              <label>Gender
+                <select name="gender" id="gender">
+                  <option value="Female">Female</option>
+                  <option value="Male">Male</option>
+                </select>
+              </label>
+              <label>Senior citizen
+                <select name="SeniorCitizen" id="SeniorCitizen">
+                  <option value="0">No</option>
+                  <option value="1">Yes</option>
+                </select>
+              </label>
+              <label>Partner
+                <select name="Partner" id="Partner">
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                </select>
+              </label>
+              <label>Dependents
+                <select name="Dependents" id="Dependents">
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Services</legend>
+            <div class="grid">
+              <label>Phone service
+                <select name="PhoneService" id="PhoneService">
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </label>
+              <label>Multiple lines
+                <select name="MultipleLines" id="MultipleLines">
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No phone service">No phone service</option>
+                </select>
+              </label>
+              <label>Internet service
+                <select name="InternetService" id="InternetService">
+                  <option value="DSL">DSL</option>
+                  <option value="Fiber optic">Fiber optic</option>
+                  <option value="No">No</option>
+                </select>
+              </label>
+              <label>Online security
+                <select name="OnlineSecurity" id="OnlineSecurity">
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No internet service">No internet service</option>
+                </select>
+              </label>
+              <label>Online backup
+                <select name="OnlineBackup" id="OnlineBackup">
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No internet service">No internet service</option>
+                </select>
+              </label>
+              <label>Device protection
+                <select name="DeviceProtection" id="DeviceProtection">
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No internet service">No internet service</option>
+                </select>
+              </label>
+              <label>Tech support
+                <select name="TechSupport" id="TechSupport">
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No internet service">No internet service</option>
+                </select>
+              </label>
+              <label>Streaming TV
+                <select name="StreamingTV" id="StreamingTV">
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No internet service">No internet service</option>
+                </select>
+              </label>
+              <label>Streaming movies
+                <select name="StreamingMovies" id="StreamingMovies">
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No internet service">No internet service</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="actions">
+            <button type="submit" class="btn" id="scoreBtn">Calculate churn risk</button>
+            <span class="hint">POST /api/predict · validated with Pydantic</span>
+          </div>
+          <p class="error" id="errorMsg" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="panel result-panel" aria-live="polite">
+        <p class="step">02 · Retention decision</p>
+        <h2>Risk &amp; next action</h2>
+
+        <div class="result-empty" id="resultEmpty">
+          <p>Fill the profile and run a score. The result shows the probability, the decision threshold, the risk band and the recommended retention move.</p>
+        </div>
+
+        <div class="result" id="result" hidden>
+          <div class="score-row">
+            <div>
+              <span class="label">Churn probability</span>
+              <div class="prob" id="probValue">—</div>
+            </div>
+            <span class="badge" id="riskBadge">—</span>
+          </div>
+          <div class="bar" aria-hidden="true"><span id="probBar"></span><i id="thresholdMark"></i></div>
+          <p class="threshold-note" id="thresholdNote">—</p>
+
+          <div class="action-box">
+            <span class="label">Recommended action · <span id="priority">—</span></span>
+            <p id="actionText">—</p>
+          </div>
+
+          <dl class="facts">
+            <div><dt>Annual value at risk</dt><dd id="valueAtRisk">—</dd></div>
+            <div><dt>Model</dt><dd id="modelName">—</dd></div>
+            <div><dt>Holdout ROC-AUC</dt><dd id="modelAuc">—</dd></div>
+            <div><dt>Decision threshold</dt><dd id="thresholdValue">—</dd></div>
+          </dl>
+
+          <div class="drivers">
+            <span class="label">Top global churn drivers (permutation importance)</span>
+            <ul id="driverList"></ul>
+          </div>
+          <p class="fineprint">A score is a prioritisation signal, not proof of cause. Global drivers are associations on the IBM Telco holdout, not explanations for this individual.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <span>AI ChurnGuard · 7,043 customers · IBM Telco Customer Churn dataset</span>
+      <span><a href="https://github.com/sanakasripathirao/telco-churn-prediction">GitHub</a> · <a href="/docs">API docs</a></span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

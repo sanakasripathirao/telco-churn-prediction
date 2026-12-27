@@ -12,7 +12,40 @@ month-to-month vs 2.8% two-year), which turns a model into a targeting decision.
 
 ![ROC curve](output/roc_curve.png)
 
-**Stack:** Python, scikit-learn, Pandas, Matplotlib. 7,043 customers, 19 features.
+**Stack:** Python, scikit-learn, Pandas, Matplotlib, FastAPI, JavaScript, HTML/CSS, Docker, pytest. 7,043 customers, 19 features.
+
+**Live app:** `python -m uvicorn app:app --reload` → http://127.0.0.1:8000
+
+## Full-stack app (AI ChurnGuard)
+
+The model is served through a small full-stack app in the repo root:
+
+- `app.py` — FastAPI API: `GET /api/model` returns the measured holdout metrics and
+  global drivers; `POST /api/predict` validates a customer with Pydantic, runs the
+  trained pipeline and returns a churn probability, risk band, priority and retention
+  action.
+- `static/` — dependency-free HTML/CSS/JavaScript dashboard with form validation,
+  high/low-risk presets, a probability bar, threshold marker and the recommended
+  retention move. No build step.
+- `output/model.joblib` — the fitted preprocessing + Random Forest pipeline and the
+  validation-selected threshold (`0.59`), written by `src/churn_model.py`.
+- `tests/test_app.py` — 8 FastAPI tests (health, model card, static page, high/low
+  risk scoring, invalid contract, out-of-range tenure and extra-field rejection).
+- `Dockerfile` — retrains the artifact inside the image so the pickled pipeline matches
+  the installed scikit-learn version, then serves with Uvicorn.
+
+Risk bands: **High** = score ≥ 0.59; **Elevated** = 0.30 ≤ score < 0.59; **Low** = score < 0.30.
+The retention action is templated from the risk band and the customer's contract type /
+tenure, and the dashboard labels global permutation drivers as associations, not reasons
+for an individual score.
+
+```bash
+pip install -r requirements.txt
+python src/churn_model.py                  # metrics + charts + output/model.joblib
+python -m uvicorn app:app --reload         # dashboard + API at http://127.0.0.1:8000
+python -m pytest -q                        # 8 API tests
+docker build -t ai-churnguard . && docker run -p 8000:8000 ai-churnguard
+```
 
 ## Problem
 
@@ -107,7 +140,13 @@ offer.
 
 ```
 data/Telco-Customer-Churn.csv
-src/churn_model.py            # full pipeline, cleaning -> CV -> holdout -> charts
+src/churn_model.py            # full pipeline, cleaning -> CV -> holdout -> charts -> model.joblib
+app.py                        # FastAPI API: /api/model, /api/predict, /api/health
+static/                       # HTML + CSS + vanilla JavaScript dashboard
+tests/test_app.py             # 8 API tests
+Dockerfile                    # container image for the full-stack app
+render.yaml                   # Render blueprint
+output/model.joblib           # fitted pipeline + threshold for serving
 output/metrics.json           # every number above, machine-readable
 output/roc_curve.png
 output/confusion_matrix.png

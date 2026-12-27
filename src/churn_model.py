@@ -30,6 +30,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import joblib
 import matplotlib
 
 matplotlib.use("Agg")  # headless rendering, no display needed
@@ -286,6 +287,20 @@ def main() -> None:
     )
 
     (OUT / "metrics.json").write_text(json.dumps(metrics, indent=2))
+
+    # --- serving artifact for the full-stack app (app.py) ---
+    joblib.dump(
+        {
+            "pipeline": best,
+            "threshold": round(best_threshold, 4),
+            "feature_columns": list(X.columns),
+            "model_name": best_name,
+            "roc_auc_holdout": round(float(auc), 4),
+        },
+        OUT / "model.joblib",
+        compress=3,
+    )
+    print(f"saved serving artifact to {OUT / 'model.joblib'}")
 
     # --- charts ---
     fig, ax = plt.subplots(figsize=(6, 5))
